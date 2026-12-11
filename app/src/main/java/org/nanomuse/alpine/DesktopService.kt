@@ -118,7 +118,7 @@ class DesktopService : Service() {
                 rootfs.mkdirs()
 
                 assets.open(
-                    "rootfs.tar.gz",
+                    "rootfs.tar",
                     AssetManager.ACCESS_STREAMING
                 ).use { input ->
                     TarGz.extract(input, rootfs) { n, last ->
