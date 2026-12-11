@@ -1,0 +1,15 @@
+# build outputs / fetched payloads — never commit these
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+
+# payload fetched at build time by scripts/
+app/src/main/assets/rootfs.tar.gz
+app/src/main/assets/toolchain/lib/*
+app/src/main/jniLibs/**
+
+# ...but keep the folder placeholders
+!app/src/main/assets/toolchain/lib/.gitkeep
