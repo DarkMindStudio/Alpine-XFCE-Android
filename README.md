@@ -1,6 +1,4 @@
----
-
-# 🐧 Alpine XFCE Android
+🐧 Alpine XFCE Android
 
 ### Experience a Linux Desktop Environment on Android!
 
