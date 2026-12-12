@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Linux Desktop</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #screen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #screen canvas { display: block; max-width: 100%; max-height: 100%; outline: none; background: #000; }
+  #touch { position: absolute; inset: 0; touch-action: none; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="screen"></div>
+<div id="touch"></div>
+<script type="module">
+import RFB from './core/rfb.js';
+
+const screenEl = document.getElementById('screen');
+const touchEl = document.getElementById('touch');
+const state = { status: 'connecting', error: '' };
+
+function pushState() {
+  try {
+    if (window.LMBridge && window.LMBridge.onState) {
+      window.LMBridge.onState(state.status, state.error || '');
+    }
+  } catch (e) { /* bridge unavailable */ }
+}
+
+let rfb = null;
+try {
+  const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
+  rfb = new RFB(screenEl, scheme + '://' + location.host + '/websockify', {
+    shared: true,
+    wsProtocols: ['binary']
+  });
+  rfb.scaleViewport = true;
+  rfb.resizeSession = false;
+  rfb.clipViewport = true;
+  rfb.viewOnly = false;
+
+  rfb.addEventListener('connect', () => {
+    state.status = 'connected';
+    state.error = '';
+    centrePointer();
+    pushState();
+  });
+  rfb.addEventListener('disconnect', (event) => {
+    const clean = !!(event.detail && event.detail.clean);
+    state.status = clean ? 'disconnected' : 'error';
+    state.error = (event.detail && event.detail.reason) || '';
+    pushState();
+  });
+  rfb.addEventListener('securityfailure', (event) => {
+    state.status = 'error';
+    state.error = 'security:' + ((event.detail && event.detail.reason) || 'failed');
+    pushState();
+  });
+  rfb.focus();
+} catch (error) {
+  state.status = 'error';
+  state.error = String(error);
+  pushState();
+}
+
+function canvas() { return screenEl.querySelector('canvas'); }
+
+function fire(type, x, y, options) {
+  const target = canvas();
+  if (!target) return;
+  const base = { bubbles: true, cancelable: true, clientX: x, clientY: y, view: window };
+  const settings = Object.assign(base, options || {});
+  target.dispatchEvent(new MouseEvent(type, settings));
+}
+
+/* Client coordinates from the WebView viewport, clamped to the real canvas. */
+function placeClient(cx, cy) {
+  const target = canvas();
+  if (!target) return false;
+  const rect = target.getBoundingClientRect();
+  if (rect.width < 2 || rect.height < 2) return false;
+  const x = Math.min(Math.max(cx, rect.left + 1), rect.right - 1);
+  const y = Math.min(Math.max(cy, rect.top + 1), rect.bottom - 1);
+  last.x = x; last.y = y;
+  fire('mousemove', x, y, { buttons: 0 });
+  return true;
+}
+
+let last = { x: 0, y: 0 };
+let pointer = { x: 0.5, y: 0.5 };
+
+/* Put the logical pointer in the middle of the real canvas. Without this the
+   first tap of touchpad mode would click the top-left corner. */
+function centrePointer() {
+  const target = canvas();
+  if (!target) return;
+  const rect = target.getBoundingClientRect();
+  if (rect.width < 2 || rect.height < 2) return;
+  pointer.x = 0.5;
+  pointer.y = 0.5;
+  last.x = rect.left + rect.width / 2;
+  last.y = rect.top + rect.height / 2;
+}
+
+window.addEventListener('resize', centrePointer);
+setTimeout(centrePointer, 250);
+
+function press(button, down) {
+  const target = canvas();
+  if (!target) return;
+  if (down) {
+    fire('mousedown', last.x, last.y, { button: button, buttons: button === 2 ? 2 : (button === 1 ? 4 : 1) });
+  } else {
+    fire('mouseup', last.x, last.y, { button: button, buttons: 0 });
+  }
+}
+
+function keysymFor(character) {
+  const code = character.codePointAt(0);
+  if (code === 10 || code === 13) return 0xFF0D;
+  if (code === 9) return 0xFF09;
+  return code < 0x100 ? code : (0x01000000 + code);
+}
+
+window.LM = {
+  moveRel: function (dx, dy) {
+    const target = canvas();
+    if (!target) return;
+    const rect = target.getBoundingClientRect();
+    if (rect.width < 2 || rect.height < 2) return;
+    pointer.x = Math.min(Math.max(pointer.x + dx, 0.001), 0.999);
+    pointer.y = Math.min(Math.max(pointer.y + dy, 0.001), 0.999);
+    placeClient(rect.left + pointer.x * rect.width, rect.top + pointer.y * rect.height);
+  },
+  moveClient: function (cx, cy) {
+    const target = canvas();
+    if (!target) return;
+    const rect = target.getBoundingClientRect();
+    if (rect.width < 2 || rect.height < 2) return;
+    pointer.x = Math.min(Math.max((cx - rect.left) / rect.width, 0.001), 0.999);
+    pointer.y = Math.min(Math.max((cy - rect.top) / rect.height, 0.001), 0.999);
+    placeClient(cx, cy);
+  },
+  downClient: function (cx, cy, button) {
+    if (!placeClient(cx, cy)) return;
+    press(button || 0, true);
+  },
+  upClient: function (cx, cy, button) {
+    if (placeClient(cx, cy)) press(button || 0, false);
+  },
+  click: function (button) {
+    press(button || 0, true);
+    setTimeout(function () { press(button || 0, false); }, 40);
+  },
+  tapClient: function (cx, cy) {
+    if (!placeClient(cx, cy)) return;
+    press(0, true);
+    setTimeout(function () { press(0, false); }, 40);
+  },
+  wheel: function (steps) {
+    const target = canvas();
+    if (!target) return;
+    const count = Math.min(Math.abs(steps), 10);
+    const direction = steps > 0 ? 1 : -1;
+    for (let i = 0; i < count; i++) {
+      target.dispatchEvent(new WheelEvent('wheel', {
+        bubbles: true, cancelable: true,
+        clientX: last.x, clientY: last.y,
+        deltaY: direction * 120, deltaMode: 0
+      }));
+    }
+  },
+  key: function (keysym, down) {
+    if (!rfb) return;
+    try { rfb.sendKey(keysym, null, down); } catch (e) { /* ignore */ }
+  },
+  text: function (value) {
+    if (!rfb || !value) return;
+    for (const character of value) {
+      try { rfb.sendKey(keysymFor(character), null); } catch (e) { /* ignore */ }
+    }
+  },
+  backspace: function (count) {
+    if (!rfb) return;
+    const total = Math.min(Math.max(count, 1), 50);
+    for (let i = 0; i < total; i++) {
+      try { rfb.sendKey(0xFF08, null); } catch (e) { /* ignore */ }
+    }
+  },
+  focus: function () { if (rfb) { try { rfb.focus(); } catch (e) { /* ignore */ } } },
+  clipboard: function (value) {
+    if (!rfb || !value) return;
+    try { rfb.clipboardPasteFrom(value); } catch (e) { /* ignore */ }
+  }
+};
+</script>
+</body>
+</html>

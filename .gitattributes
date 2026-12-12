@@ -1,0 +1,24 @@
+# Normalize line endings across platforms.
+# The repository is developed on Windows, but scripts and sources must stay
+# usable on Linux (GitHub Actions runners).
+* text=auto
+
+*.sh    text eol=lf
+*.kt    text eol=lf
+*.kts   text eol=lf
+*.md    text eol=lf
+*.xml   text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.pro   text eol=lf
+*.properties text eol=lf
+
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+
+*.png   binary
+*.jpg   binary
+*.jar   binary
+*.so    binary
+*.gz    binary
+*.tar   binary

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Debug-only test surface; never part of a release APK. -->
+    <application>
+        <receiver
+            android:name=".QaReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="org.nanomuse.alpine.QA_SETUP" />
+                <action android:name="org.nanomuse.alpine.QA_START" />
+                <action android:name="org.nanomuse.alpine.QA_STOP" />
+                <action android:name="org.nanomuse.alpine.QA_OPEN" />
+            </intent-filter>
+        </receiver>
+
+        <activity
+            android:name=".ui.DesktopActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+    </application>
+</manifest>
