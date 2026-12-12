@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "distros": [
+    {
+      "id": "alpine-xfce",
+      "name": "Alpine XFCE",
+      "description": "محیط دسکتاپ سبک XFCE روی توزیع Alpine Linux، اجرا شده با PRoot در فضای کاربری اندروید و نمایش از طریق VNC.",
+      "version": "1.0.0",
+      "architectures": ["arm64-v8a"],
+      "rootfs": {
+        "url": "https://github.com/DarkMindStudio/Alpine-XFCE-Android/releases/download/v1.0.0/alpine-xfce-arm64-rootfs.tar.gz",
+        "sha256": "ff49148fe65ec9545c81b0fd38f6fa1baf84691535bc0e368465f3007bdc5507",
+        "downloadBytes": 312772759,
+        "installedBytes": null,
+        "format": "tar.gz",
+        "supportsRange": true
+      },
+      "desktop": {
+        "kind": "xfce",
+        "vnc": true,
+        "resolution": "device"
+      },
+      "launch": {
+        "workDir": "/root",
+        "startCommand": "/usr/local/bin/start-desktop",
+        "env": {
+          "HOME": "/root",
+          "TERM": "xterm-256color",
+          "LANG": "fa_IR.UTF-8",
+          "PATH": "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+          "TMPDIR": "/tmp"
+        },
+        "binds": ["/dev", "/proc", "/sys"],
+        "geometry": "device",
+        "dpi": "device"
+      },
+      "minResources": {
+        "storageBytes": 2000000000,
+        "memoryBytes": 1610612736
+      },
+      "enabled": true
+    },
+    {
+      "id": "debian-12",
+      "name": "Debian 12",
+      "description": "توزیع پایدار Debian 12 (Bookworm) با دسکتاپ سبک LXDE؛ در اولین اجرا بسته‌های دسکتاپ از مخزن رسمی Debian نصب می‌شوند.",
+      "version": "12",
+      "architectures": ["arm64-v8a"],
+      "rootfs": {
+        "url": "https://github.com/termux/proot-distro/releases/download/v4.17.3/debian-bookworm-aarch64-pd-v4.17.3.tar.xz",
+        "sha256": "3a841a794ae5999b33e33b329582ed0379d4f54ca62c6ce5a8eb9cff5ef8900b",
+        "downloadBytes": 42912980,
+        "installedBytes": null,
+        "format": "tar.xz",
+        "supportsRange": true,
+        "stripComponents": 1
+      },
+      "desktop": {
+        "kind": "lxde",
+        "vnc": true,
+        "resolution": "device"
+      },
+      "launch": {
+        "workDir": "/root",
+        "startCommand": "/usr/local/bin/start-desktop-lm",
+        "env": {
+          "HOME": "/root",
+          "TERM": "xterm-256color",
+          "LANG": "C.UTF-8",
+          "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "TMPDIR": "/tmp"
+        },
+        "binds": ["/dev", "/proc", "/sys"],
+        "geometry": "device",
+        "dpi": "device"
+      },
+      "minResources": {
+        "storageBytes": 2000000000,
+        "memoryBytes": 536870912
+      },
+      "enabled": true
+    }
+  ]
+}

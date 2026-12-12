@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/keyboardRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom"
+    android:layoutDirection="rtl"
+    android:background="@drawable/bg_control_bar"
+    android:elevation="16dp"
+    android:orientation="vertical"
+    android:paddingStart="10dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="10dp"
+    android:paddingBottom="10dp"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/keyboard_title"
+            android:textColor="@color/text_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvKeyboardHint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/keyboard_input_hint"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp" />
+
+        <ImageButton
+            android:id="@+id/btnKeyboardClose"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_close"
+            android:padding="10dp"
+            android:src="@drawable/ic_close" />
+    </LinearLayout>
+
+    <org.nanomuse.alpine.ui.desktop.RemoteEditText
+        android:id="@+id/remoteInput"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:alpha="0"
+        android:background="@null"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:imeOptions="flagNoExtractUi|flagNoFullscreen"
+        android:inputType="text|textNoSuggestions"
+        android:maxLines="1" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyCtrl"
+                style="@style/Widget.KeyboardKey"
+                android:text="@string/keyboard_ctrl" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyAlt"
+                style="@style/Widget.KeyboardKey"
+                android:text="@string/keyboard_alt" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyShift"
+                style="@style/Widget.KeyboardKey"
+                android:text="@string/keyboard_shift" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyTab"
+                style="@style/Widget.KeyboardKey"
+                android:text="@string/keyboard_tab" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyEsc"
+                style="@style/Widget.KeyboardKey"
+                android:text="@string/keyboard_esc" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyBackspace"
+                style="@style/Widget.KeyboardKey"
+                android:text="@string/keyboard_backspace" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyEnter"
+                style="@style/Widget.KeyboardKey"
+                android:text="@string/keyboard_enter" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyDelete"
+                style="@style/Widget.KeyboardKey"
+                android:text="@string/keyboard_delete" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyLeft"
+                style="@style/Widget.KeyboardKey"
+                android:text="@string/keyboard_left" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyUp"
+                style="@style/Widget.KeyboardKey"
+                android:text="@string/keyboard_up" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyDown"
+                style="@style/Widget.KeyboardKey"
+                android:text="@string/keyboard_down" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyRight"
+                style="@style/Widget.KeyboardKey"
+                android:text="@string/keyboard_right" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyHome"
+                style="@style/Widget.KeyboardKey"
+                android:text="@string/keyboard_home" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyEnd"
+                style="@style/Widget.KeyboardKey"
+                android:text="@string/keyboard_end" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyF1"
+                style="@style/Widget.KeyboardKey"
+                android:text="F1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyF2"
+                style="@style/Widget.KeyboardKey"
+                android:text="F2" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyF3"
+                style="@style/Widget.KeyboardKey"
+                android:text="F3" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyF4"
+                style="@style/Widget.KeyboardKey"
+                android:text="F4" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyF5"
+                style="@style/Widget.KeyboardKey"
+                android:text="F5" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyF6"
+                style="@style/Widget.KeyboardKey"
+                android:text="F6" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyF7"
+                style="@style/Widget.KeyboardKey"
+                android:text="F7" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyF8"
+                style="@style/Widget.KeyboardKey"
+                android:text="F8" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyF9"
+                style="@style/Widget.KeyboardKey"
+                android:text="F9" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyF10"
+                style="@style/Widget.KeyboardKey"
+                android:text="F10" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyF11"
+                style="@style/Widget.KeyboardKey"
+                android:text="F11" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/keyF12"
+                style="@style/Widget.KeyboardKey"
+                android:text="F12" />
+        </LinearLayout>
+    </HorizontalScrollView>
+</LinearLayout>

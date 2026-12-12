@@ -9,7 +9,14 @@ local.properties
 # payload fetched at build time by scripts/
 app/src/main/assets/rootfs.tar.gz
 app/src/main/assets/toolchain/lib/*
+app/src/main/assets/toolchain/bin/*
 app/src/main/jniLibs/**
 
 # ...but keep the folder placeholders
 !app/src/main/assets/toolchain/lib/.gitkeep
+!app/src/main/assets/toolchain/bin/.gitkeep
+
+# signing material — never commit
+*.jks
+*.keystore
+RELEASE_NOTES.md

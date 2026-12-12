@@ -1,6 +1,159 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Alpine XFCE</string>
-    <string name="channel_name">Linux desktop</string>
-    <string name="notif_title">Alpine XFCE is running</string>
+    <string name="app_name">لینوکس در اندروید</string>
+    <string name="channel_name">دسکتاپ لینوکس</string>
+    <string name="channel_description">اجرای دسکتاپ لینوکس در پس‌زمینه</string>
+    <string name="notif_title">لینوکس در اندروید</string>
+    <string name="notif_starting">در حال آماده‌سازی دسکتاپ…</string>
+    <string name="notif_running">دسکتاپ لینوکس در حال اجراست</string>
+    <string name="notif_running_text">برای مشاهده دسکتاپ ضربه بزنید</string>
+    <string name="notif_failed">اجرای دسکتاپ ناموفق بود</string>
+    <string name="notif_stop">توقف</string>
+    <string name="notif_stopping">در حال توقف جلسه…</string>
+    <string name="notif_preparing">در حال آماده‌سازی دسکتاپ Debian</string>
+    <string name="notif_preparing_text">نصب یک‌بارهٔ بسته‌های دسکتاپ انجام می‌شود؛ چند دقیقه طول می‌کشد.</string>
+
+    <string name="nav_home">خانه</string>
+    <string name="nav_distros">توزیع‌ها</string>
+    <string name="nav_storage">ذخیره‌سازی</string>
+    <string name="nav_settings">تنظیمات</string>
+
+    <string name="home_hero_title">لینوکس روی گوشی شما</string>
+    <string name="home_hero_subtitle">یک محیط دسکتاپ واقعی، بدون نیاز به روت</string>
+
+    <string name="action_setup">دانلود و نصب</string>
+    <string name="action_start">شروع دسکتاپ</string>
+    <string name="action_open">باز کردن دسکتاپ</string>
+    <string name="action_stop">توقف دسکتاپ</string>
+    <string name="action_retry">تلاش دوباره</string>
+    <string name="action_cancel">لغو</string>
+    <string name="action_uninstall">حذف توزیع</string>
+    <string name="action_details">جزئیات</string>
+    <string name="action_help">آموزش‌ها</string>
+    <string name="action_onboarding">راهنمای شروع</string>
+    <string name="action_about">درباره و عیب‌یابی</string>
+    <string name="action_cleanup">پاک‌سازی فایل‌های موقت</string>
+    <string name="action_continue">ادامه</string>
+    <string name="action_skip">رد کردن</string>
+    <string name="action_close">بستن</string>
+    <string name="action_copy">کپی</string>
+
+    <string name="state_not_installed">نصب‌نشده</string>
+    <string name="state_downloading">در حال دانلود</string>
+    <string name="state_downloaded">دانلودشده</string>
+    <string name="state_installing">در حال نصب</string>
+    <string name="state_installed">آماده اجرا</string>
+    <string name="state_starting">در حال راه‌اندازی</string>
+    <string name="state_running">در حال اجرا</string>
+    <string name="state_stopping">در حال توقف</string>
+    <string name="state_stopped">متوقف</string>
+    <string name="state_failed">خطا</string>
+
+    <string name="label_free_space">فضای آزاد</string>
+    <string name="label_installed_size">حجم نصب‌شده</string>
+    <string name="label_download_size">حجم دانلود</string>
+    <string name="label_temp_size">فایل‌های موقت</string>
+    <string name="label_app_total">حجم کل برنامه</string>
+    <string name="label_estimated">تخمینی</string>
+    <string name="label_measured">اندازه‌گیری‌شده</string>
+    <string name="label_version">نسخه</string>
+    <string name="label_architecture">معماری</string>
+    <string name="label_checksum">SHA256</string>
+    <string name="label_source">منبع رسمی</string>
+    <string name="label_min_storage">حداقل فضای لازم</string>
+    <string name="label_min_memory">حداقل حافظه</string>
+    <string name="label_requirements">پیش‌نیازها</string>
+    <string name="label_no_data">نامشخص</string>
+
+    <string name="distros_title">مرکز توزیع‌ها</string>
+    <string name="distros_subtitle">Alpine XFCE و Debian 12 را مستقیم از داخل برنامه دانلود و نصب کنید.</string>
+    <string name="distros_future_note">هر توزیع فقط پس از تأیید RootFS، checksum و معماری در فهرست فعال می‌شود.</string>
+    <string name="distro_enabled_badge">فعال</string>
+    <string name="distro_verified_rootfs">RootFS تأییدشده</string>
+
+    <string name="storage_title">ذخیره‌سازی</string>
+    <string name="storage_subtitle">همه داده‌ها در حافظه خصوصی برنامه نگهداری می‌شود.</string>
+    <string name="storage_insufficient">فضای ذخیره‌سازی برای دانلود کافی نیست.</string>
+    <string name="storage_sufficient">فضای ذخیره‌سازی کافی است.</string>
+    <string name="storage_cleanup_done">فایل‌های موقت پاک شدند.</string>
+    <string name="storage_uninstall_title">حذف توزیع</string>
+    <string name="storage_uninstall_message">تمام فایل‌های سیستم لینوکس و فایل‌های شما داخل آن حذف می‌شود. این کار قابل بازگشت نیست. ادامه می‌دهید؟</string>
+
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_mouse_title">حالت ماوس</string>
+    <string name="settings_mouse_hint">حالت انتخابی هنگام باز شدن دسکتاپ اعمال می‌شود.</string>
+    <string name="settings_sensitivity">حساسیت نشانگر</string>
+    <string name="settings_sensitivity_value">%1$d٪</string>
+    <string name="settings_guides">راهنما و آموزش</string>
+    <string name="settings_about">درباره و عیب‌یابی</string>
+    <string name="settings_performance_title">عملکرد و مصرف منابع</string>
+    <string name="settings_light_mode">حالت سبک (پیشنهادی برای گوشی‌های ضعیف)</string>
+    <string name="settings_light_mode_hint">رزولوشن دسکتاپ را کمتر می‌کند و کامپوزیتور XFCE را خاموش می‌کند تا مصرف پردازنده و حافظه پایین بیاید. برای اعمال، دسکتاپ را متوقف و دوباره شروع کنید.</string>
+    <string name="settings_license">وضعیت مجوز</string>
+    <string name="settings_license_value">این پروژه فاقد فایل مجوز رسمی است؛ مجوزی ادعا نمی‌شود.</string>
+
+    <string name="desktop_connecting">در حال اتصال به دسکتاپ…</string>
+    <string name="desktop_connection_failed">اتصال به دسکتاپ برقرار نشد.</string>
+    <string name="desktop_rotating">در حال تنظیم دسکتاپ برای چرخش صفحه…</string>
+    <string name="desktop_preparing">آماده‌سازی نخستین اجرا؛ نصب بسته‌های دسکتاپ چند دقیقه طول می‌کشد…</string>
+    <string name="desktop_retry">تلاش دوباره</string>
+    <string name="desktop_hint">برای کنترل دسکتاپ از نوار کنترل شناور استفاده کنید.</string>
+    <string name="desktop_status_connected">متصل</string>
+    <string name="desktop_status_connecting">در حال اتصال</string>
+    <string name="desktop_status_disconnected">قطع شده</string>
+
+    <string name="control_mode">حالت ماوس</string>
+    <string name="control_left_click">کلیک چپ</string>
+    <string name="control_right_click">کلیک راست</string>
+    <string name="control_left_click_short">چپ</string>
+    <string name="control_right_click_short">راست</string>
+    <string name="control_scroll_up">اسکرول بالا</string>
+    <string name="control_scroll_down">اسکرول پایین</string>
+    <string name="control_keyboard">صفحه‌کلید</string>
+    <string name="control_fullscreen">تمام‌صفحه</string>
+    <string name="control_stop">توقف</string>
+    <string name="control_collapse">جمع کردن</string>
+    <string name="control_expand">باز کردن</string>
+    <string name="control_drag">جابه‌جایی</string>
+    <string name="touchpad_hint">برای حرکت نشانگر انگشت را بکشید؛ یک ضربه = کلیک چپ</string>
+    <string name="mouse_mode_touchpad">تاچ‌پد</string>
+    <string name="mouse_mode_direct">لمس مستقیم</string>
+    <string name="mouse_mode_physical">ماوس فیزیکی</string>
+
+    <string name="keyboard_title">صفحه‌کلید</string>
+    <string name="keyboard_input_hint">متن را اینجا تایپ کنید…</string>
+    <string name="keyboard_special">کلیدهای ویژه</string>
+    <string name="keyboard_ctrl">Ctrl</string>
+    <string name="keyboard_alt">Alt</string>
+    <string name="keyboard_shift">Shift</string>
+    <string name="keyboard_tab">Tab</string>
+    <string name="keyboard_esc">Esc</string>
+    <string name="keyboard_enter">Enter</string>
+    <string name="keyboard_backspace">Backspace</string>
+    <string name="keyboard_delete">Del</string>
+    <string name="keyboard_left">←</string>
+    <string name="keyboard_right">→</string>
+    <string name="keyboard_up">↑</string>
+    <string name="keyboard_down">↓</string>
+    <string name="keyboard_home">Home</string>
+    <string name="keyboard_end">End</string>
+
+    <string name="help_title">راهنمای فارسی</string>
+    <string name="help_subtitle">راهنمای کوتاه و دقیق برای هر بخش برنامه</string>
+    <string name="about_title">درباره و عیب‌یابی</string>
+    <string name="about_version">نسخه برنامه</string>
+    <string name="about_android">نسخه اندروید</string>
+    <string name="about_device">دستگاه</string>
+    <string name="about_diag">گزارش تشخیصی</string>
+    <string name="about_diag_hint">این گزارش برای بررسی خطاهاست و اطلاعات حساس ندارد.</string>
+    <string name="about_no_license">این برنامه در حال حاضر مجوز رسمی متن‌باز ندارد.</string>
+
+    <string name="onboarding_title">آشنایی با لینوکس در اندروید</string>
+    <string name="onboarding_skip">رد کردن</string>
+    <string name="onboarding_start">شروع</string>
+    <string name="onboarding_next">بعدی</string>
+
+    <string name="dialog_ok">باشه</string>
+    <string name="dialog_cancel">انصراف</string>
+    <string name="error_generic">خطای نامشخص رخ داد.</string>
 </resources>
