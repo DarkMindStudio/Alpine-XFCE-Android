@@ -43,7 +43,7 @@
     {
       "id": "debian-12",
       "name": "Debian 12",
-      "description": "توزیع پایدار Debian 12 (Bookworm) با دسکتاپ سبک LXDE؛ در اولین اجرا بسته‌های دسکتاپ از مخزن رسمی Debian نصب می‌شوند.",
+      "description": "توزیع پایدار Debian 12 (Bookworm) با دسکتاپ سبک IceWM؛ در اولین اجرا بسته‌های دسکتاپ از مخزن رسمی Debian نصب می‌شوند.",
       "version": "12",
       "architectures": ["arm64-v8a"],
       "rootfs": {
@@ -56,7 +56,7 @@
         "stripComponents": 1
       },
       "desktop": {
-        "kind": "lxde",
+        "kind": "icewm",
         "vnc": true,
         "resolution": "device"
       },

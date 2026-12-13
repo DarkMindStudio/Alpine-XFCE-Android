@@ -91,6 +91,7 @@ object UiKit {
     /** Human name of the graphical environment shipped by a distro. */
     fun desktopLabel(spec: DistroSpec): String = when (spec.desktop.kind) {
         "console" -> "ترمینال وب"
+        "icewm" -> "IceWM • VNC"
         "lxde" -> "LXDE • VNC"
         else -> "XFCE • VNC"
     }

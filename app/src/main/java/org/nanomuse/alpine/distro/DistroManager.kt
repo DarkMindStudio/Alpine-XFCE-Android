@@ -297,7 +297,7 @@ class DistroManager private constructor(private val app: Context) {
         SessionRegistry.clear()
         transition(spec.id, DistroState.STARTING, force = true)
         val intent = Intent(app, DesktopService::class.java)
-            .setAction(DesktopService.ACTION_START)
+            .setAction(DesktopService.ACTION_RESTART)
             .putExtra(DesktopService.EXTRA_DISTRO_ID, spec.id)
         DesktopService.start(app, intent)
         return true

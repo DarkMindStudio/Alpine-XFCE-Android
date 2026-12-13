@@ -84,7 +84,7 @@ class DistroCatalogTest {
         )
         assertEquals("tar.xz", debian.rootfs.format)
         assertEquals(1, debian.rootfs.stripComponents)
-        assertEquals("lxde", debian.desktop.kind)
+        assertEquals("icewm", debian.desktop.kind)
     }
 
     @Test
