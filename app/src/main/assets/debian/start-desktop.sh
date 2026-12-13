@@ -20,11 +20,39 @@ export XDG_SESSION_TYPE=x11
 LOG=/var/log/desktop
 MARK=/var/lib/lm-desktop-ready
 
-mkdir -p "$LOG" /tmp/.X11-unix "$XDG_RUNTIME_DIR" /var/lib /root/.config
+mkdir -p "$LOG" /tmp/.X11-unix "$XDG_RUNTIME_DIR" /var/lib /root/.config /root/.icewm
 chmod 1777 /tmp/.X11-unix 2>/dev/null || true
 chmod 700 "$XDG_RUNTIME_DIR" 2>/dev/null || true
 
-if [ ! -f "$MARK" ]; then
+# IceWM reads Android's /proc for its taskbar monitors, but proot hides those
+# entries, so IceWM would warn about them every second and grow its log by
+# megabytes. Disable the monitors once, unless the user already edited the file.
+if [ ! -f /root/.icewm/preferences ]; then
+    cat > /root/.icewm/preferences <<'EOF'
+TaskBarShowAPMStatus=0
+TaskBarShowCPUStatus=0
+TaskBarShowMEMStatus=0
+TaskBarShowMailboxStatus=0
+TaskBarShowNetStatus=0
+EOF
+fi
+
+# TigerVNC names its server binary differently across releases.
+XVNC_BIN=""
+find_xvnc() {
+    for candidate in /usr/bin/Xvnc /usr/bin/Xtigervnc /usr/bin/Xvnc4; do
+        if [ -x "$candidate" ]; then
+            XVNC_BIN="$candidate"
+            return 0
+        fi
+    done
+    XVNC_BIN=""
+    return 1
+}
+find_xvnc
+
+if [ ! -f "$MARK" ] || [ -z "$XVNC_BIN" ] || [ ! -d /usr/share/novnc ] \
+    || [ ! -x /usr/bin/icewm ] || [ ! -x /usr/bin/websockify ]; then
     echo "[debian] first start: installing the desktop"
     # A dangling/relative resolv.conf from the rootfs image must not swallow
     # the write; replace it with a regular file inside the rootfs.
@@ -56,10 +84,18 @@ if [ ! -f "$MARK" ]; then
     done
     apt-get $APT_OPTS install -y --no-install-recommends \
         icewm xterm x11-xserver-utils xfonts-base xkb-data fonts-dejavu-core \
+        tigervnc-standalone-server novnc websockify \
         || exit 11
     # Optional extras: the desktop already works if this step fails.
     apt-get $APT_OPTS install -y --no-install-recommends pcmanfm lxterminal \
         || echo "[debian] optional applications were not installed"
+    # Never mark the desktop ready unless every piece it needs really exists.
+    find_xvnc
+    if [ -z "$XVNC_BIN" ] || [ ! -d /usr/share/novnc ] \
+        || [ ! -x /usr/bin/icewm ] || [ ! -x /usr/bin/websockify ]; then
+        echo "[debian] desktop packages are incomplete"
+        exit 11
+    fi
     apt-get clean >/dev/null 2>&1 || true
     touch "$MARK"
 fi
@@ -70,14 +106,14 @@ if [ -f /usr/local/share/lm.html ] && [ -d /usr/share/novnc ]; then
     cp -f /usr/local/share/lm.html /usr/share/novnc/lm.html
 fi
 
-[ -x /usr/bin/Xvnc ] || { echo "[debian] Xvnc is missing"; exit 12; }
+[ -n "$XVNC_BIN" ] || { echo "[debian] Xvnc is missing"; exit 12; }
 [ -d /usr/share/novnc ] || { echo "[debian] noVNC is missing"; exit 13; }
 [ -x /usr/bin/icewm ] || { echo "[debian] IceWM is missing"; exit 14; }
 [ -x /usr/bin/websockify ] || { echo "[debian] websockify is missing"; exit 15; }
 
 # Remove leftovers from a previous session that did not shut down cleanly.
 if command -v pkill >/dev/null 2>&1; then
-    pkill -f "Xvnc :$DNUM" 2>/dev/null || true
+    pkill -f ":$DNUM -geometry" 2>/dev/null || true
     pkill -f "icewm" 2>/dev/null || true
     pkill -f "pcmanfm" 2>/dev/null || true
     pkill -f "lxterminal" 2>/dev/null || true
@@ -85,7 +121,7 @@ if command -v pkill >/dev/null 2>&1; then
 fi
 rm -f "/tmp/.X$DNUM-lock" "/tmp/.X11-unix/X$DNUM" 2>/dev/null || true
 
-Xvnc ":$DNUM" -geometry "$GEOM" -depth 24 -dpi "$DPI" \
+"$XVNC_BIN" ":$DNUM" -geometry "$GEOM" -depth 24 -dpi "$DPI" \
     -SecurityTypes None -localhost -AlwaysShared -rfbport "$RFB_PORT" \
     >"$LOG/debian-xvnc.log" 2>&1 &
 
