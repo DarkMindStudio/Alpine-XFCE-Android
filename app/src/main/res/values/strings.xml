@@ -95,7 +95,7 @@
     <string name="desktop_connecting">در حال اتصال به دسکتاپ…</string>
     <string name="desktop_connection_failed">اتصال به دسکتاپ برقرار نشد.</string>
     <string name="desktop_rotating">در حال تنظیم دسکتاپ برای چرخش صفحه…</string>
-    <string name="desktop_preparing">آماده‌سازی نخستین اجرا؛ نصب بسته‌های دسکتاپ چند دقیقه طول می‌کشد…</string>
+    <string name="desktop_preparing">نصب یک‌بارهٔ بسته‌های دسکتاپ در جریان است؛ ممکن است ۱۰ دقیقه یا بیشتر طول بکشد. می‌توانید برنامه را در پس‌زمینه رها کنید.</string>
     <string name="desktop_retry">تلاش دوباره</string>
     <string name="desktop_hint">برای کنترل دسکتاپ از نوار کنترل شناور استفاده کنید.</string>
     <string name="desktop_status_connected">متصل</string>

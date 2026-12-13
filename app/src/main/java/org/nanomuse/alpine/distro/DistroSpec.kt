@@ -91,7 +91,7 @@ data class DistroSpec(
         private val SHA256_REGEX = Regex("^[a-fA-F0-9]{64}$")
         val SUPPORTED_ARCHITECTURES = setOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
         val SUPPORTED_FORMATS = setOf("tar.gz", "tar", "tar.xz")
-        val SUPPORTED_DESKTOPS = setOf("xfce", "lxde", "console")
+        val SUPPORTED_DESKTOPS = setOf("xfce", "lxde", "icewm", "console")
 
         fun fromJson(o: JSONObject): DistroSpec {
             val rootfs = o.optJSONObject("rootfs") ?: JSONObject()

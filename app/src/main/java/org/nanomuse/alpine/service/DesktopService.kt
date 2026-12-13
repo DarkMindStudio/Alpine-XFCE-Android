@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import android.util.DisplayMetrics
 import android.view.WindowManager
 import org.nanomuse.alpine.R
@@ -57,6 +58,13 @@ class DesktopService : Service() {
     @Volatile
     private var sessionTag: String? = null
 
+    /**
+     * Keeps the CPU (and the guest's apt/dpkg work) alive while the screen is
+     * off. Without it MIUI suspends the app during the long Debian first start
+     * and the desktop never becomes ready.
+     */
+    private var wakeLock: PowerManager.WakeLock? = null
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
@@ -91,6 +99,7 @@ class DesktopService : Service() {
 
         isServiceAlive = true
         startForeground(NOTIF_ID, buildNotification(getString(R.string.notif_starting)))
+        acquireWakeLock()
 
         // Switching distributions replaces the running session instead of
         // silently ignoring the request. The token makes the previous worker
@@ -98,6 +107,13 @@ class DesktopService : Service() {
         val previous = runningId
         if (previous != null && previous != id) {
             manager.onSessionEnded(previous)
+        }
+        // A second tap on "start" while the same distribution is already
+        // booting must not kill the half-finished guest session: Debian's first
+        // start is interrupted in the middle of dpkg, which used to leave the
+        // distribution permanently stuck. Rotation asks for ACTION_RESTART.
+        if (intent?.action != ACTION_RESTART && previous == id && worker?.isAlive == true) {
+            return START_STICKY
         }
         sessionToken += 1
         val token = sessionToken
@@ -265,8 +281,18 @@ class DesktopService : Service() {
             sessionPid = readPid(pidFile)
 
             var ready = false
-            val maxAttempts = if (firstDesktopStart) 3600 else 240
-            for (attempt in 0 until maxAttempts) {
+            // The first Debian start installs roughly 700 MB of packages inside
+            // the guest, and Iranian mobile networks often deliver that at a few
+            // hundred kilobytes per second. A fixed timeout would kill a healthy
+            // installation, so the wait is bounded by *progress* instead: as long
+            // as the session log keeps growing (apt is downloading or unpacking)
+            // the deadline moves forward, and it only expires after a long stall.
+            val sessionLog = File(webDir, "session.log")
+            val stallLimit = if (firstDesktopStart) 30 * 60 * 2 else 240
+            var stalled = 0
+            var lastLogSize = -1L
+            var attempt = 0
+            while (true) {
                 if (token != sessionToken) return
                 if (probe(webPort, isConsole)) {
                     ready = true
@@ -277,16 +303,26 @@ class DesktopService : Service() {
                 // endpoint a fair chance before giving up.
                 if (!process.isAlive && attempt >= 24) break
                 if (attempt >= 60 && attempt % 10 == 0 &&
-                    tailOf(File(webDir, "session.log"), 4).contains("[session exited]")
+                    tailOf(sessionLog, 4).contains("[session exited]")
                 ) {
                     break
                 }
+                val size = sessionLog.length()
+                if (size != lastLogSize) {
+                    lastLogSize = size
+                    stalled = 0
+                } else {
+                    stalled++
+                }
+                if (stalled >= stallLimit) break
                 if (firstDesktopStart && attempt > 0 && attempt % 120 == 0) {
                     notify(
                         getString(R.string.notif_preparing),
-                        getString(R.string.notif_preparing_text)
+                        getString(R.string.notif_preparing_text) +
+                            " (" + (attempt / 120) + " دقیقه)"
                     )
                 }
+                attempt++
                 Thread.sleep(500)
             }
             if (token != sessionToken) return
@@ -387,7 +423,15 @@ class DesktopService : Service() {
         } else {
             command += "/bin/sh"
             command += "-c"
-            command += startCommand + "; echo '[session exited]'; while :; do sleep 3600; done"
+            // A failing launcher is reported immediately. A healthy launcher
+            // leaves daemons behind and exits; the wrapper then blocks on a
+            // FIFO instead of a `sleep` loop, because `clock_nanosleep` is not
+            // implemented by proot for every guest and a failing `sleep` would
+            // spin at 100% CPU and flood the session log.
+            command += startCommand + "; lm_rc=\$?;" +
+                " [ \"\$lm_rc\" -eq 0 ] || echo \"[session exited] rc=\$lm_rc\";" +
+                " rm -f /tmp/lm-hold; mkfifo /tmp/lm-hold 2>/dev/null &&" +
+                " exec 3<>/tmp/lm-hold && read -r _ <&3"
         }
         return command
     }
@@ -498,9 +542,32 @@ class DesktopService : Service() {
         notify(getString(R.string.notif_running), getString(R.string.notif_running_text))
     }
 
+    private fun acquireWakeLock() {
+        if (wakeLock?.isHeld == true) return
+        val power = getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return
+        wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "linux-on-android:session").apply {
+            setReferenceCounted(false)
+            try {
+                acquire()
+            } catch (e: Exception) {
+                AppLog.w(TAG, "wake lock: ${e.message}")
+            }
+        }
+    }
+
+    private fun releaseWakeLock() {
+        try {
+            wakeLock?.takeIf { it.isHeld }?.release()
+        } catch (e: Exception) {
+            AppLog.w(TAG, "wake lock release: ${e.message}")
+        }
+        wakeLock = null
+    }
+
     private fun shutdown() {
         sessionToken += 1
         shutdownProcess()
+        releaseWakeLock()
         val id = SessionRegistry.activeDistroId ?: runningId
         isServiceAlive = false
         runningId = null
@@ -551,6 +618,7 @@ class DesktopService : Service() {
         val markers = listOf(
             "libproot.so", "ttyd", "/rootfs/", "websockify", "Xvnc", "Xvfb",
             "start-desktop", "startlxde", "startxfce4", "xfwm4", "lxpanel",
+            "icewm", "pcmanfm", "lxterminal",
             "apt-get", "dpkg"
         )
         try {
@@ -732,6 +800,7 @@ class DesktopService : Service() {
     companion object {
         private const val TAG = "DesktopService"
         const val ACTION_START = "org.nanomuse.alpine.START"
+        const val ACTION_RESTART = "org.nanomuse.alpine.RESTART"
         const val ACTION_STOP = "org.nanomuse.alpine.STOP"
         const val EXTRA_DISTRO_ID = "distro_id"
         const val CHANNEL_ID = "linux-desktop"

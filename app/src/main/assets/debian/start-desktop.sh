@@ -1,8 +1,11 @@
 #!/bin/sh
 # Debian 12 lightweight desktop launcher for Linux on Android.
 #
-# The first start installs the desktop packages from Debian's official
-# repositories inside the rootfs. Later starts skip provisioning entirely.
+# The first start installs IceWM — a real X11 desktop with a task bar, window
+# manager and application menu — plus a terminal and a file manager from
+# Debian's official repositories inside the rootfs. The package set is kept
+# deliberately small: on phones with aggressive memory management a full
+# LXDE/GNOME installation makes dpkg run out of memory while unpacking.
 # Everything is served on loopback only.
 
 DNUM=1
@@ -14,7 +17,6 @@ export LANG="${DESKTOP_LANG:-C.UTF-8}"
 export DISPLAY=":$DNUM"
 export XDG_RUNTIME_DIR=/tmp/xdg-runtime
 export XDG_SESSION_TYPE=x11
-export SAL_USE_VCLPLUGIN=gen
 LOG=/var/log/desktop
 MARK=/var/lib/lm-desktop-ready
 
@@ -23,24 +25,42 @@ chmod 1777 /tmp/.X11-unix 2>/dev/null || true
 chmod 700 "$XDG_RUNTIME_DIR" 2>/dev/null || true
 
 if [ ! -f "$MARK" ]; then
-    echo "[debian] first start: installing desktop packages"
+    echo "[debian] first start: installing the desktop"
     # A dangling/relative resolv.conf from the rootfs image must not swallow
     # the write; replace it with a regular file inside the rootfs.
     rm -f /etc/resolv.conf
     printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > /etc/resolv.conf
-    [ -s /etc/machine-id ] || cat /proc/sys/kernel/random/uuid | tr -d '-\n' > /etc/machine-id
+    if [ ! -s /etc/machine-id ]; then
+        cat /proc/sys/kernel/random/uuid 2>/dev/null | tr -d '-' | tr -d '\n' \
+            > /etc/machine-id 2>/dev/null || true
+    fi
     # Container policy: package maintainer scripts must never try to start a
     # real init service (there is no systemd inside proot).
     mkdir -p /usr/sbin
     printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d
     chmod 755 /usr/sbin/policy-rc.d
     export DEBIAN_FRONTEND=noninteractive
-    APT_OPTS="-o DPkg::Lock::Timeout=180 -o APT::Sandbox::User=root"
-    apt-get $APT_OPTS update || exit 10
+    # Mobile networks in the region drop connections often; make apt retry
+    # patiently instead of aborting the whole first start.
+    APT_OPTS="-o DPkg::Lock::Timeout=300 -o APT::Sandbox::User=root \
+-o Acquire::Retries=20 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 \
+-o Acquire::ForceIPv4=true"
+    # A previous attempt may have been killed in the middle of dpkg.
+    dpkg --configure -a >/dev/null 2>&1 || true
+    i=0
+    until apt-get $APT_OPTS update; do
+        i=$((i + 1))
+        [ "$i" -ge 5 ] && { echo "[debian] apt update failed"; exit 10; }
+        echo "[debian] apt update retry $i"
+        sleep 5 2>/dev/null || true
+    done
     apt-get $APT_OPTS install -y --no-install-recommends \
-        lxde-core lxterminal tigervnc-standalone-server novnc websockify \
-        dbus-x11 xterm xauth xkb-data xfonts-base \
-        fonts-dejavu-core fonts-noto-core || exit 11
+        icewm xterm x11-xserver-utils xfonts-base xkb-data fonts-dejavu-core \
+        || exit 11
+    # Optional extras: the desktop already works if this step fails.
+    apt-get $APT_OPTS install -y --no-install-recommends pcmanfm lxterminal \
+        || echo "[debian] optional applications were not installed"
+    apt-get clean >/dev/null 2>&1 || true
     touch "$MARK"
 fi
 
@@ -52,15 +72,15 @@ fi
 
 [ -x /usr/bin/Xvnc ] || { echo "[debian] Xvnc is missing"; exit 12; }
 [ -d /usr/share/novnc ] || { echo "[debian] noVNC is missing"; exit 13; }
-[ -x /usr/bin/startlxde ] || { echo "[debian] startlxde is missing"; exit 14; }
+[ -x /usr/bin/icewm ] || { echo "[debian] IceWM is missing"; exit 14; }
 [ -x /usr/bin/websockify ] || { echo "[debian] websockify is missing"; exit 15; }
 
 # Remove leftovers from a previous session that did not shut down cleanly.
 if command -v pkill >/dev/null 2>&1; then
     pkill -f "Xvnc :$DNUM" 2>/dev/null || true
-    pkill -f "startlxde" 2>/dev/null || true
-    pkill -f "lxpanel" 2>/dev/null || true
-    pkill -f "openbox" 2>/dev/null || true
+    pkill -f "icewm" 2>/dev/null || true
+    pkill -f "pcmanfm" 2>/dev/null || true
+    pkill -f "lxterminal" 2>/dev/null || true
     pkill -f "websockify.*$WEB_PORT" 2>/dev/null || true
 fi
 rm -f "/tmp/.X$DNUM-lock" "/tmp/.X11-unix/X$DNUM" 2>/dev/null || true
@@ -73,13 +93,19 @@ Xvnc ":$DNUM" -geometry "$GEOM" -depth 24 -dpi "$DPI" \
 i=0
 while [ ! -S "/tmp/.X11-unix/X$DNUM" ] && [ "$i" -lt 40 ]; do
     i=$((i + 1))
-    sleep 0.5
+    sleep 0.5 2>/dev/null || true
 done
-
-if command -v dbus-launch >/dev/null 2>&1; then
-    eval "$(dbus-launch --sh-syntax 2>/dev/null)"
+if [ ! -S "/tmp/.X11-unix/X$DNUM" ]; then
+    echo "[debian] Xvnc did not start"
+    tail -n 20 "$LOG/debian-xvnc.log" 2>/dev/null
+    exit 16
 fi
-startlxde >"$LOG/debian-lxde.log" 2>&1 &
+
+# A calm dark background behind the task bar and windows.
+xsetroot -solid "#111827" >/dev/null 2>&1 || true
+
+# IceWM brings the window manager, task bar and application menu.
+icewm >"$LOG/debian-icewm.log" 2>&1 &
 
 websockify --web=/usr/share/novnc "$WEB_PORT" "127.0.0.1:$RFB_PORT" \
     >"$LOG/debian-websockify.log" 2>&1 &

@@ -9,7 +9,7 @@
 | توزیع | محیط | حجم دانلود | مناسب برای |
 |---|---|---|---|
 | **Alpine XFCE** | دسکتاپ کامل XFCE با VNC | ۳۱۲٫۷ مگابایت | کار با پنجره‌ها، فایل‌ها، مرورگر و برنامه‌های گرافیکی |
-| **Debian 12 (Bookworm)** | دسکتاپ سبک LXDE با VNC (نصب یک‌بارهٔ بسته‌ها در اولین شروع) | ۴۲٫۹ مگابایت + بسته‌های دسکتاپ | ابزارهای متنی، `apt`، مدیریت فایل و توسعه |
+| **Debian 12 (Bookworm)** | دسکتاپ سبک IceWM با VNC (نصب یک‌بارهٔ بسته‌های کوچک در اولین شروع) | ۴۲٫۹ مگابایت + بسته‌های دسکتاپ | ابزارهای متنی، `apt`، مدیریت فایل و توسعه |
 
 هیچ RootFS‌ای داخل APK قرار ندارد؛ فایل توزیع در اولین نصب از منبع رسمی GitHub دانلود
 می‌شود و **حجم و SHA-256** آن پیش از استخراج بررسی می‌گردد. استخراج مرحله‌ای و اتمیک است،
@@ -29,7 +29,7 @@
   و خاموش‌کردن کامپوزیتور XFCE
 - تشخیص قطع اتصال VNC و امکان اتصال دوباره
 - چرخش خودکار دسکتاپ: با تغییر جهت صفحه، جلسه با ابعاد جدید بازراه‌اندازی می‌شود تا تمام صفحه را پر کند
-- دسکتاپ سبک LXDE روی Debian 12؛ تنظیم خودکار در اولین شروع
+- دسکتاپ سبک IceWM روی Debian 12؛ نصب خودکار در اولین شروع
 - مدیریت فضای ذخیره‌سازی، حذف امن توزیع و پاک‌سازی دانلودهای ناقص
 
 ## پیش‌نیازها
@@ -114,7 +114,7 @@ The app downloads, verifies and runs two real distributions:
 | Distribution | Environment | Download | Best for |
 |---|---|---|---|
 | **Alpine XFCE** | Full XFCE desktop over VNC | 312.7 MB | Windows, files, browser, GUI apps |
-| **Debian 12 (Bookworm)** | Lightweight LXDE desktop over VNC | 42.9 MB + desktop packages | `apt`, CLI tools, file management, development |
+| **Debian 12 (Bookworm)** | Lightweight IceWM desktop over VNC | 42.9 MB + desktop packages | `apt`, CLI tools, file management, development |
 
 No RootFS is bundled in the APK. On first install the archive is downloaded from its
 official GitHub source and its **size and SHA-256** are verified before extraction.
@@ -133,7 +133,7 @@ installed.
 - VNC disconnect detection and reconnect
 - Automatic rotation: the desktop is restarted with the new framebuffer size so it
   fills the screen in landscape
-- Lightweight LXDE desktop on Debian 12, provisioned on first start
+- Lightweight IceWM desktop on Debian 12, provisioned on first start
 - Storage management, safe uninstall and partial-download cleanup
 
 ## Requirements

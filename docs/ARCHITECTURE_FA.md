@@ -27,7 +27,7 @@
 │                                           │                 │
 │  DesktopService (Foreground) ─────────────┘                 │
 │    proot → Xvnc + XFCE + websockify        (Alpine)          │
-│    proot → Xvnc + LXDE + websockify        (Debian)          │
+│    proot → Xvnc + IceWM + websockify       (Debian)          │
 │    proot → ttyd (مسیر کنسول برای توزیع‌های آینده)             │
 └─────────────────────────────────────────────────────────────┘
                           │ loopback only
@@ -82,19 +82,22 @@ proot --link2symlink -0 -r <rootfs> -b /dev -b /proc -b /sys -b /sdcard ... \
 `noVNC` سبک پروژه (`assets/vnc/lm.html`) داخل RootFS کپی می‌شود و صفحه از
 `http://127.0.0.1:<webPort>/lm.html` بارگذاری می‌گردد.
 
-### Debian 12 (LXDE)
+### Debian 12 (IceWM)
 
 RootFS پایهٔ Debian هیچ محیط گرافیکی ندارد. اسکریپت
 `assets/debian/start-desktop.sh` در هر شروع به داخل RootFS کپی می‌شود و اجرا
 می‌گردد:
 
-- **اولین شروع:** با `apt-get` از مخزن رسمی Debian بسته‌های `lxde-core`،
-  `tigervnc-standalone-server`، `novnc` و `websockify` نصب می‌شوند. یک فایل
-  `policy-rc.d` موقت جلوی اجرای سرویس‌های init را می‌گیرد. پس از موفقیت، نشانگر
+- **اولین شروع:** با `apt-get` از مخزن رسمی Debian دسکتاپ سبک `icewm` به همراه
+  `xterm`، `x11-xserver-utils`، `pcmanfm` و `lxterminal` و همچنین
+  `tigervnc-standalone-server`، `novnc` و `websockify` نصب می‌شوند. مجموعهٔ
+  بسته‌ها عمداً کوچک است؛ نصب LXDE/GNOME کامل باعث کمبود حافظه و کشته‌شدن
+  `dpkg` روی گوشی‌های با مدیریت حافظهٔ تهاجمی می‌شود. یک فایل `policy-rc.d`
+  موقت جلوی اجرای سرویس‌های init را می‌گیرد. پس از موفقیت، نشانگر
   `var/lib/lm-desktop-ready` نوشته می‌شود و شروع‌های بعدی این مرحله را رد می‌کنند.
-- **هر شروع:** `Xvnc` با هندسهٔ فعلی صفحه، `startlxde` و `websockify` روی
-  loopback بالا می‌آیند. صفحهٔ سبک `lm.html` از APK به داخل `/usr/share/novnc`
-  کپی می‌شود.
+- **هر شروع:** `Xvnc` با هندسهٔ فعلی صفحه، `icewm` و `websockify` روی loopback
+  بالا می‌آیند. صفحهٔ سبک `lm.html` از APK به داخل `/usr/share/novnc` کپی
+  می‌شود.
 - نوار وضعیت اعلان در طول نصب اولیه «در حال آماده‌سازی» می‌ماند و پنجرهٔ دسکتاپ
   تا پایان آماده‌سازی به‌جای خطا، پیام انتظار نشان می‌دهد.
 
@@ -124,7 +127,7 @@ ttyd -p <webPort> -i 127.0.0.1 -W -t theme=... /bin/bash -l
 1. درخت فرایند از PID ذخیره‌شده (شامل `proot` و فرزندان) با `SIGKILL` بسته
    می‌شود.
 2. همهٔ فرایندهای هم‌UID که همان تگ را در `/proc/<pid>/environ` دارند، و در صورت
-   نبود دسترسی، فرایندهای شناخته‌شدهٔ جلسه (Xvnc، LXDE، websockify، apt و…)
+   نبود دسترسی، فرایندهای شناخته‌شدهٔ جلسه (Xvnc، IceWM، websockify، apt و…)
    پاک می‌شوند.
 3. یک پاک‌سازی تأخیری فقط با تگ قدیمی اجرا می‌شود تا فرایندهای تازه‌فورک‌شده را
    بگیرد و به جلسهٔ جدیدی که هم‌زمان شروع شده آسیب نزند.
